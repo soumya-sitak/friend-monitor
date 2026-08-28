@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Friend Monitor</string>
+    <string name="location_sharing_title">Sharing location with friend</string>
+    <string name="location_sharing_text">Your friend can see your live location</string>
+</resources>
