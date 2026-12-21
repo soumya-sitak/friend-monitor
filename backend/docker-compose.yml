@@ -2,28 +2,24 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: friendmonitor
-      POSTGRES_PASSWORD: friendmonitor
-      POSTGRES_DB: friendmonitor
-    ports:
-      - "5433:5432"
+      POSTGRES_USER: ${POSTGRES_USER:-friendmonitor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-friendmonitor}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U friendmonitor"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-friendmonitor}"]
       interval: 5s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
   minio:
     image: minio/minio:latest
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
-    ports:
-      - "9000:9000"
-      - "9001:9001"
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?Set MINIO_ACCESS_KEY in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?Set MINIO_SECRET_KEY in .env}
     volumes:
       - minio_data:/data
     healthcheck:
@@ -31,20 +27,21 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
   api:
     build: .
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       PORT: 3000
-      DATABASE_URL: postgres://friendmonitor:friendmonitor@postgres:5432/friendmonitor
-      JWT_SECRET: dev-jwt-secret-change-in-production
+      DATABASE_URL: postgres://${POSTGRES_USER:-friendmonitor}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-friendmonitor}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       MINIO_ENDPOINT: minio
       MINIO_PORT: 9000
-      MINIO_ACCESS_KEY: minioadmin
-      MINIO_SECRET_KEY: minioadmin
-      MINIO_BUCKET: friend-monitor
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
+      MINIO_BUCKET: ${MINIO_BUCKET:-friend-monitor}
       MINIO_USE_SSL: "false"
     depends_on:
       postgres:
