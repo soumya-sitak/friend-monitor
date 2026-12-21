@@ -2,25 +2,38 @@
 
 A privacy-first, mutual-consent Android app for sharing live location, battery status, notifications, and media with one paired friend. Data is stored on your own self-hosted server—not Firebase or third-party clouds.
 
+## Live Demo (Browser Only)
+
+An interactive static demo is included in [`demo/`](demo/index.html) so you can showcase the **Friend 1 (Alice)** and **Friend 2 (Bob)** experience without running a backend:
+
+- Switch between Friend 1 and Friend 2 perspectives
+- Simulate location updates, battery drain, and shared notifications
+- Toggle between decrypted text and simulated AES-GCM payloads
+- **Zero backend required:** all demo state is stored temporarily in your browser's `localStorage` (with a **Reset Demo** button)
+
+To host the demo on **Cloudflare Pages**, connect this repo and set:
+- **Build command:** *(leave empty)*
+- **Output directory:** `demo`
+
 ## Architecture
 
 - **Android**: Kotlin, Jetpack Compose, Retrofit, Room-ready data layer, OSMDroid maps
 - **Backend**: Node.js, Express, WebSocket (`/live`), PostgreSQL, MinIO
 - **Security**: JWT auth, mutual pairing with accept step, AES-GCM E2E encryption for notifications
 
-## Quick Start (Backend)
+## Quick Start (Self-Host Backend)
 
 ### Option A: Docker Compose (recommended)
 
 ```bash
-cd backend
-docker compose up --build
+git clone https://github.com/soumya-sitak/friend-monitor.git
+cd friend-monitor/backend
+cp .env.example .env
+# Edit .env and set strong values for POSTGRES_PASSWORD, JWT_SECRET, MINIO_ACCESS_KEY, MINIO_SECRET_KEY
+docker compose up -d --build
 ```
 
-Services:
-- API: http://localhost:3000
-- MinIO console: http://localhost:9001 (minioadmin / minioadmin)
-- PostgreSQL: localhost:5433
+The hardened `docker-compose.yml` keeps PostgreSQL and MinIO internal to the Docker network and binds the API to `127.0.0.1:3000` so you can expose it safely via **Cloudflare Tunnel** (`cloudflared`) or **Caddy**.
 
 ### Option B: Local Node
 
